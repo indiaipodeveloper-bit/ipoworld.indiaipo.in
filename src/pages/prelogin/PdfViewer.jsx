@@ -48,29 +48,39 @@ export default function PdfViewer({ url }) {
 
   // Load PDF document
   useEffect(() => {
-    if (!!pageNum) {
-    }
+    let doc = null;
+    let isCancelled = false;
+
     const loadPdf = async () => {
       try {
         setIsLoading(true);
-        const doc = await pdfjsLib.getDocument(url).promise;
-        setPdf(doc);
-        setTotalPages(doc.numPages);
+        const loadedDoc = await pdfjsLib.getDocument(url).promise;
+        if (isCancelled) {
+          loadedDoc.destroy();
+          return;
+        }
+        doc = loadedDoc;
+        setPdf(loadedDoc);
+        setTotalPages(loadedDoc.numPages);
 
         // Get first page dimensions for consistent sizing
-        const firstPage = await doc.getPage(1);
+        const firstPage = await loadedDoc.getPage(1);
+        if (isCancelled) return;
         const viewport = firstPage.getViewport({ scale: RENDER_SCALE });
         setPageDimensions({
           width: viewport.width,
           height: viewport.height,
         });
       } catch (error) {
-        console.error("Error loading PDF:", error);
-        setIsLoading(false);
+        if (!isCancelled) {
+          console.error("Error loading PDF:", error);
+          setIsLoading(false);
+        }
       }
     };
     loadPdf();
     return () => {
+      isCancelled = true;
       if (doc) {
         doc.destroy();
       }
