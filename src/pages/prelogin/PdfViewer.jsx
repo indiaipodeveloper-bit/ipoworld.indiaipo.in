@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import * as pdfjsLib from "pdfjs-dist";
 import FlipBookWrapper from "./Flipper";
 import Lottie from "react-lottie";
+
+const LottiePlayer = Lottie?.default || Lottie;
 import animationData from "../../assets/animation.json";
 import {
   FaLongArrowAltLeft,
@@ -295,7 +297,7 @@ export default function PdfViewer({ url }) {
           {isLoading ? (
             <div className="flex justify-center text-center items-center py-8">
               <span className="text-gray-600">
-                <Lottie
+                <LottiePlayer
                   className=""
                   isClickToPauseDisabled={true}
                   height={300}
